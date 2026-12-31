@@ -1,0 +1,33 @@
+name: CI
+on:
+  pull_request:
+    branches: [develop]
+  push:
+    branches: [develop]
+permissions:
+  contents: read
+jobs:
+  tests:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+      - run: npm test
+      - name: Confirm action metadata and runtime reject invalid credentials
+        id: invalid
+        continue-on-error: true
+        uses: ./
+        with:
+          token: 'invalid-test-token'
+          to: 'Example'
+          title: 'Synthetic test'
+      - name: Check failure behavior
+        if: ${{ steps.invalid.outcome != 'failure' }}
+        run: exit 1

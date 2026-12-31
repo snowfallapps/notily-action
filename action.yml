@@ -1,0 +1,34 @@
+name: 'Notily – Push Notifications'
+author: 'Snowfall Apps'
+description: 'Send push notifications from your GitHub Actions workflows with Notily.'
+branding:
+  icon: 'bell'
+  color: 'blue'
+inputs:
+  token:
+    description: 'Notily API Endpoint token. Use a GitHub Actions secret.'
+    required: true
+  to:
+    description: 'Endpoint name or ID, topic-name:NAME, or topic:UUID. Use one per line or a JSON array for multiple targets.'
+    required: true
+  title:
+    description: 'Message title (up to 200 Unicode characters).'
+    required: true
+  content:
+    description: 'Optional message body (up to 1000 Unicode characters).'
+    required: false
+  idempotency-key:
+    description: 'Optional 1–128 visible ASCII characters; reuse only for the same send within 24 hours.'
+    required: false
+outputs:
+  message-id:
+    description: 'Notily message ID when a valid send receipt is returned.'
+  status:
+    description: 'Notily send status: accepted or delivery_errors, when a valid send receipt is returned.'
+  accepted-count:
+    description: 'Number of resolved recipients whose transport accepted the handoff.'
+  failed-count:
+    description: 'Number of resolved recipients whose transport failed.'
+runs:
+  using: 'node24'
+  main: 'index.js'
