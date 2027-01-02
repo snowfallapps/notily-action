@@ -48,8 +48,8 @@ export function readInputs(env) {
 function readReceipt(body, status) {
   if (!body || typeof body.id !== 'string' || !messageIDPattern.test(body.id) ||
       !Array.isArray(body.to) || !body.to.length ||
-      !body.to.every((recipient) => recipient && ['accepted', 'failed'].includes(recipient.status))) return null;
-  const accepted = body.to.filter((recipient) => recipient.status === 'accepted').length;
+      !body.to.every((recipient) => recipient && ['accepted', 'delivered', 'failed'].includes(recipient.status))) return null;
+  const accepted = body.to.filter((recipient) => recipient.status !== 'failed').length;
   const failed = body.to.length - accepted;
   const expectedStatus = failed ? 'delivery_errors' : 'accepted';
   if (body.status !== expectedStatus ||

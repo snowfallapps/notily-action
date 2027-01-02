@@ -66,7 +66,7 @@ test('rejects bad/missing inputs before networking and never reveals the rejecte
 
 test('actual loopback POST with newline and JSON references, auth and key, returns safe outputs', async (t) => {
   const fixture = outputFixture(t);
-  const { fetchImpl, calls } = await serverFixture(t, (_req, res) => json(res, 202, receipt(['accepted', 'accepted'])));
+  const { fetchImpl, calls } = await serverFixture(t, (_req, res) => json(res, 202, receipt(['accepted', 'delivered'])));
   assert.equal(await run({ ...env(), INPUT_TO: '["My phone", "topic-name:builds"]', INPUT_CONTENT: '::warning::private text\n&$(unsafe)', 'INPUT_IDEMPOTENCY-KEY': 'run-123', GITHUB_OUTPUT: fixture.output, INPUT_SERVER_URL: 'https://untrusted.example' }, fetchImpl, fixture.logger), 0);
   assert.equal(calls.length, 1);
   assert.equal(calls[0].method, 'POST');
@@ -81,7 +81,7 @@ test('actual loopback POST with newline and JSON references, auth and key, retur
 
 test('partial acceptance HTTP 202 fails the step with accurate receipt counts', async (t) => {
   const fixture = outputFixture(t);
-  const { fetchImpl, calls } = await serverFixture(t, (_req, res) => json(res, 202, receipt(['accepted', 'failed'])));
+  const { fetchImpl, calls } = await serverFixture(t, (_req, res) => json(res, 202, receipt(['delivered', 'failed'])));
   assert.equal(await run({ ...env(), GITHUB_OUTPUT: fixture.output }, fetchImpl, fixture.logger), 1);
   assert.equal(calls.length, 1);
   assert.equal(readFileSync(fixture.output, 'utf8'), `message-id=${id}\nstatus=delivery_errors\naccepted-count=1\nfailed-count=1\n`);
